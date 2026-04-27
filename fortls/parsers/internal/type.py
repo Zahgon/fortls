@@ -23,28 +23,16 @@ class Type(Scope):
         name: str,
         keywords: list,
     ):
-        super().__init__(file_ast, line_number, name, keywords)
-        self.in_children: list = []
-        self.inherit = None
-        self.inherit_var = None
-        self.inherit_tmp = None
-        self.inherit_version = -1
-        self.abstract = self.keywords.count(KEYWORD_ID_DICT["abstract"]) > 0
-        if self.keywords.count(KEYWORD_ID_DICT["public"]) > 0:
-            self.vis = 1
-        if self.keywords.count(KEYWORD_ID_DICT["private"]) > 0:
-            self.vis = -1
+        raise NotImplementedError
 
     def get_type(self, no_link=False):
-        return CLASS_TYPE_ID
+        raise NotImplementedError
 
     def get_desc(self):
         return "TYPE"
 
     def get_children(self, public_only=False):
-        tmp_list = copy.copy(self.children)
-        tmp_list.extend(self.in_children)
-        return tmp_list
+        raise NotImplementedError
 
     def resolve_inherit(self, obj_tree, inherit_version):
         pass

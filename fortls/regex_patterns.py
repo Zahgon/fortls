@@ -193,17 +193,7 @@ def create_src_file_exts_regex(input_exts: list[str] = []) -> Pattern[str]:
     Pattern[str]
         A compiled regular expression for matching file extensions
     """
-    import re
-
-    DEFAULT = r"\.[fF](77|90|95|03|05|08|18|[oO][rR]|[pP]{2})?"
-    EXPRESSIONS = [DEFAULT]
-    try:
-        EXPRESSIONS.extend(input_exts)
-        # Add its expression as an OR and force they match the end of the string
-        return re.compile(rf"(({'$)|('.join(EXPRESSIONS)}$))")
-    except re.error:
-        log.warning("Invalid REGEX provided for file %s", input_exts, exc_info=True)
-        return re.compile(rf"({DEFAULT}$)")
+    raise NotImplementedError
 
 
 def create_src_file_exts_str(input_exts: list[str] = []) -> Pattern[str]:
@@ -211,7 +201,4 @@ def create_src_file_exts_str(input_exts: list[str] = []) -> Pattern[str]:
     sanitises the list of input_exts before compiling the regex.
     For more info see create_src_file_exts_regex
     """
-    import re
-
-    input_exts = [re.escape(ext) for ext in input_exts]
-    return create_src_file_exts_regex(input_exts)
+    raise NotImplementedError

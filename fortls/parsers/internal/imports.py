@@ -27,13 +27,7 @@ class Import(Use):
         rename_map: dict[str, str] = None,
         line_number: int = 0,
     ):
-        if only_list is None:
-            only_list = set()
-        if rename_map is None:
-            rename_map = {}
-        super().__init__(name, only_list, rename_map, line_number)
-        self.import_type = import_type
-        self._scope: Scope | Module | None = None
+        raise NotImplementedError
 
     @property
     def scope(self):

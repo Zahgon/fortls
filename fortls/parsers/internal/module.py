@@ -7,7 +7,7 @@ from .scope import Scope
 
 class Module(Scope):
     def get_type(self, no_link=False):
-        return MODULE_TYPE_ID
+        raise NotImplementedError
 
     def get_desc(self):
         return "MODULE"

@@ -13,16 +13,16 @@ if TYPE_CHECKING:
 
 class Block(Scope):
     def __init__(self, file_ast: FortranAST, line_number: int, name: str):
-        super().__init__(file_ast, line_number, name)
+        raise NotImplementedError
 
     def get_type(self, no_link=False):
-        return BLOCK_TYPE_ID
+        raise NotImplementedError
 
     def get_desc(self):
         return "BLOCK"
 
     def get_children(self, public_only=False):
-        return copy.copy(self.children)
+        raise NotImplementedError
 
     def req_named_end(self):
         return True

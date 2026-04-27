@@ -122,5 +122,4 @@ class FunSig(SubInfo):
     result: ResultSig = field(default_factory=ResultSig)
 
     def __post_init__(self):
-        if not self.result.name:
-            self.result.name = self.name
+        raise NotImplementedError

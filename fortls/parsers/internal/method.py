@@ -24,41 +24,16 @@ class Method(Variable):  # i.e. TypeBound procedure
         proc_ptr: str = "",  # procedure pointer e.g. `foo` in `procedure(foo)`
         link_obj=None,
     ):
-        super().__init__(
-            file_ast,
-            line_number,
-            name,
-            var_desc,
-            keywords,
-            keyword_info,
-            kind=proc_ptr,
-            link_obj=link_obj,
-        )
-        self.drop_arg: int = -1
-        self.pass_name: str = keyword_info.get("pass")
-        if link_obj is None:
-            self.link_name = get_paren_substring(self.get_desc(True).lower())
+        raise NotImplementedError
 
     def set_parent(self, parent_obj):
-        self.parent = parent_obj
-        if self.parent.get_type() == CLASS_TYPE_ID:
-            if self.keywords.count(KEYWORD_ID_DICT["nopass"]) == 0:
-                self.drop_arg = 0
-            if (
-                (self.parent.contains_start is not None)
-                and (self.sline > self.parent.contains_start)
-                and (self.link_name is None)
-            ):
-                self.link_name = self.name.lower()
+        raise NotImplementedError
 
     def get_snippet(self, name_replace=None, drop_arg=-1):
         pass
 
     def get_type(self, no_link=False):
-        if (not no_link) and (self.link_obj is not None):
-            return self.link_obj.get_type()
-        # Generic
-        return METH_TYPE_ID
+        raise NotImplementedError
 
     def get_documentation(self):
         pass

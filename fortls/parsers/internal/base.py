@@ -7,30 +7,25 @@ from fortls.helper_functions import fortran_md
 # Fortran object classes
 class FortranObj:
     def __init__(self):
-        self.vis: int = 0
-        self.def_vis: int = 0
-        self.doc_str: str = None
-        self.parent = None
-        self.eline: int = -1
-        self.implicit_vars = None
+        raise NotImplementedError
 
     def set_default_vis(self, new_vis: int):
-        self.def_vis = new_vis
+        raise NotImplementedError
 
     def set_visibility(self, new_vis: int):
-        self.vis = new_vis
+        raise NotImplementedError
 
     def set_parent(self, parent_obj):
-        self.parent = parent_obj
+        raise NotImplementedError
 
     def add_doc(self, doc_str: str):
-        self.doc_str = doc_str
+        raise NotImplementedError
 
     def update_fqsn(self, enc_scope=None):
         pass
 
     def end(self, line_number: int):
-        self.eline = line_number
+        raise NotImplementedError
 
     def resolve_inherit(self, obj_tree, inherit_version):
         pass
@@ -45,7 +40,7 @@ class FortranObj:
         return False
 
     def get_type(self, no_link=False):
-        return BASE_TYPE_ID
+        raise NotImplementedError
 
     def get_type_obj(self, obj_tree):
         return None
@@ -72,10 +67,10 @@ class FortranObj:
         pass
 
     def get_children(self, public_only=False):
-        return []
+        raise NotImplementedError
 
     def get_ancestors(self):
-        return []
+        raise NotImplementedError
 
     def get_diagnostics(self):
         pass

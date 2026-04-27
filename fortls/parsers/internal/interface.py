@@ -19,13 +19,10 @@ class Interface(Scope):
         name: str,
         abstract: bool = False,
     ):
-        super().__init__(file_ast, line_number, name)
-        self.mems = []
-        self.abstract = abstract
-        self.external = name.startswith("#GEN_INT") and (not abstract)
+        raise NotImplementedError
 
     def get_type(self, no_link=False):
-        return INTERFACE_TYPE_ID
+        raise NotImplementedError
 
     def get_desc(self):
         return "INTERFACE"

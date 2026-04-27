@@ -29,14 +29,7 @@ class Subroutine(Scope):
         mod_flag: bool = False,
         keywords: list = None,
     ):
-        super().__init__(file_ast, line_number, name, keywords)
-        self.args: str = args.replace(" ", "")
-        self.args_snip: str = self.args
-        self.arg_objs: list = []
-        self.in_children: list = []
-        self.missing_args: list = []
-        self.mod_scope: bool = mod_flag
-        self.link_obj: Subroutine | Function | None = None
+        raise NotImplementedError
 
     def is_mod_scope(self):
         pass
@@ -49,9 +42,7 @@ class Subroutine(Scope):
         pass
 
     def get_children(self, public_only=False):
-        tmp_list = copy.copy(self.children)
-        tmp_list.extend(self.in_children)
-        return tmp_list
+        raise NotImplementedError
 
     def resolve_arg_link(self, obj_tree):
         pass
@@ -63,7 +54,7 @@ class Subroutine(Scope):
         return True
 
     def get_type(self, no_link=False):
-        return SUBROUTINE_TYPE_ID
+        raise NotImplementedError
 
     def get_snippet(self, name_replace=None, drop_arg=-1):
         pass

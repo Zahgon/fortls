@@ -12,10 +12,10 @@ if TYPE_CHECKING:
 
 class Where(Block):
     def __init__(self, file_ast: FortranAST, line_number: int, name: str):
-        super().__init__(file_ast, line_number, name)
+        raise NotImplementedError
 
     def get_type(self, no_link=False):
-        return WHERE_TYPE_ID
+        raise NotImplementedError
 
     def get_desc(self):
         return "WHERE"

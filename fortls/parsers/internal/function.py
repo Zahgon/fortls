@@ -25,23 +25,7 @@ class Function(Subroutine):
         result_type: str = None,
         result_name: str = None,
     ):
-        super().__init__(file_ast, line_number, name, args, mod_flag, keywords)
-        self.args: str = args.replace(" ", "").lower()
-        self.args_snip: str = self.args
-        self.arg_objs: list = []
-        self.in_children: list = []
-        self.missing_args: list = []
-        self.mod_scope: bool = mod_flag
-        self.result_name: str = result_name
-        self.result_type: str = result_type
-        self.result_obj: Variable = None
-        self.keyword_info: dict = keyword_info
-        # Set the implicit result() name to be the function name
-        if self.result_name is None:
-            self.result_name = self.name
-        # Used in Associated blocks
-        if self.keyword_info is None:
-            self.keyword_info = {}
+        raise NotImplementedError
 
     def copy_interface(self, copy_source: Function):
         # Call the parent class method
@@ -51,11 +35,10 @@ class Function(Subroutine):
         pass
 
     def get_type(self, no_link=False):
-        return FUNCTION_TYPE_ID
+        raise NotImplementedError
 
     def get_desc(self):
-        token = "FUNCTION"
-        return f"{self.result_type} {token}" if self.result_type else token
+        raise NotImplementedError
 
     def is_callable(self):
         pass

@@ -22,20 +22,7 @@ def expand_name(line: str, char_pos: int) -> str:
     str
         Word regex match for the input column
     """
-    # The order here is important.
-    # WORD will capture substrings in logical and strings
-    regexs = [
-        FRegex.LOGICAL,
-        FRegex.SQ_STRING,
-        FRegex.DQ_STRING,
-        FRegex.WORD,
-        FRegex.NUMBER,
-    ]
-    for r in regexs:
-        for num_match in r.finditer(line):
-            if num_match.start(0) <= char_pos <= num_match.end(0):
-                return num_match.group(0)
-    return ""
+    raise NotImplementedError
 
 
 def detect_fixed_format(file_lines: list[str]) -> bool:
@@ -87,23 +74,7 @@ def detect_fixed_format(file_lines: list[str]) -> bool:
     ...     ['#if defined(A) \\\\', '&& \\\\', '!defined(B)', ' free format', '#endif'])
     False
     """
-    pp_continue = False
-    for line in file_lines:
-        # Ignore preprocessor lines
-        if line.startswith("#") or pp_continue:
-            pp_continue = line.rstrip().endswith("\\")
-            continue
-        if FRegex.FREE_FORMAT_TEST.match(line):
-            return False
-        tmp_match = FRegex.VAR.match(line)
-        if tmp_match and tmp_match.start(1) < 6:
-            return False
-        # Trailing ampersand indicates free or intersection format
-        if not FRegex.FIXED_COMMENT.match(line):
-            line_end = line.split("!")[0].strip()
-            if len(line_end) > 0 and line_end.endswith("&"):
-                return False
-    return True
+    raise NotImplementedError
 
 
 def strip_line_label(line: str) -> tuple[str, str | None]:
@@ -119,13 +90,7 @@ def strip_line_label(line: str) -> tuple[str, str | None]:
     tuple[str, str | None]
         Output string, Line label returns None if no line label present
     """
-
-    match = FRegex.LINE_LABEL.match(line)
-    if match is None:
-        return line, None
-    line_label = match.group(1)
-    out_str = line[: match.start(1)] + " " * len(line_label) + line[match.end(1) :]
-    return out_str, line_label
+    raise NotImplementedError
 
 
 def strip_strings(in_line: str, maintain_len: bool = False) -> str:
@@ -143,20 +108,7 @@ def strip_strings(in_line: str, maintain_len: bool = False) -> str:
     str
         Stripped string
     """
-
-    def repl_sq(m):
-        pass
-
-    def repl_dq(m):
-        pass
-
-    if maintain_len:
-        out_line = FRegex.SQ_STRING.sub(repl_sq, in_line)
-        out_line = FRegex.DQ_STRING.sub(repl_dq, out_line)
-    else:
-        out_line = FRegex.SQ_STRING.sub("", in_line)
-        out_line = FRegex.DQ_STRING.sub("", out_line)
-    return out_line
+    raise NotImplementedError
 
 
 def separate_def_list(test_str: str) -> list[str] | None:
@@ -180,28 +132,7 @@ def separate_def_list(test_str: str) -> list[str] | None:
     >>> separate_def_list('var, init_var(3) = [1,2,3], array(3,3)')
     ['var', 'init_var(3) = [1,2,3]', 'array(3,3)']
     """
-    stripped_str = strip_strings(test_str)
-    paren_count = 0
-    def_list: list[str] = []
-    curr_str = ""
-    for char in stripped_str:
-        if char in ("(", "["):
-            paren_count += 1
-        elif char in (")", "]"):
-            paren_count -= 1
-        elif (char == ",") and (paren_count == 0):
-            curr_str = curr_str.strip()
-            if curr_str != "":
-                def_list.append(curr_str)
-                curr_str = ""
-            elif not def_list:
-                return None
-            continue
-        curr_str += char
-    curr_str = curr_str.strip()
-    if curr_str != "":
-        def_list.append(curr_str)
-    return def_list
+    raise NotImplementedError
 
 
 def find_word_in_line(line: str, word: str) -> Range:
@@ -220,16 +151,7 @@ def find_word_in_line(line: str, word: str) -> Range:
         start and end positions (indices) of the word if not found it returns
         -1, len(word) -1
     """
-    i = next(
-        (
-            poss_name.start()
-            for poss_name in FRegex.WORD.finditer(line)
-            if poss_name.group() == word
-        ),
-        -1,
-    )
-    # TODO: if i == -1: return None makes more sense
-    return Range(i, i + len(word))
+    raise NotImplementedError
 
 
 def find_paren_match(string: str) -> int:
@@ -267,21 +189,7 @@ def find_paren_match(string: str) -> int:
     >>> find_paren_match("nt(sin(0.5))+8+len('ab))c')-3) :: y")
     29
     """
-    paren_count = 1
-    quote_state = {"'": False, '"': False}
-    for i, char in enumerate(string):
-        if char in quote_state:
-            quote_state[char] = not quote_state[char]
-        if any(quote_state.values()):
-            continue
-
-        if char == "(":
-            paren_count += 1
-        elif char == ")":
-            paren_count -= 1
-        if paren_count == 0:
-            return i
-    return -1
+    raise NotImplementedError
 
 
 def get_line_prefix(
@@ -311,24 +219,7 @@ def get_line_prefix(
     >>> get_line_prefix([''], '#pragma once', 0) is None
     True
     """
-    if (curr_line is None) or (col > len(curr_line)) or (curr_line.startswith("#")):
-        return None
-    prepend_string = "".join(pre_lines)
-    curr_line = prepend_string + curr_line
-    col += len(prepend_string)
-    line_prefix = curr_line[:col].lower()
-    # Ignore string literals
-    if qs and ((line_prefix.find("'") > -1) or (line_prefix.find('"') > -1)):
-        sq_count = 0
-        dq_count = 0
-        for char in line_prefix:
-            if (char == "'") and (dq_count % 2 == 0):
-                sq_count += 1
-            elif (char == '"') and (sq_count % 2 == 0):
-                dq_count += 1
-        if (dq_count % 2 == 1) or (sq_count % 2 == 1):
-            return None
-    return line_prefix
+    raise NotImplementedError
 
 
 def resolve_globs(glob_path: str, root_path: str = None) -> list[str]:
@@ -364,12 +255,7 @@ def resolve_globs(glob_path: str, root_path: str = None) -> list[str]:
     >>> resolve_globs('test') == [str(pathlib.Path(os.getcwd()) / 'test')]
     True
     """
-    if not os.path.isabs(glob_path) and root_path:
-        return [str(p.resolve()) for p in Path(root_path).resolve().glob(glob_path)]
-    p = Path(glob_path).resolve()
-    root = p.anchor  # drive letter + root path
-    rel = str(p.relative_to(root))  # contains glob pattern
-    return [str(p.resolve()) for p in Path(root).glob(rel)]
+    raise NotImplementedError
 
 
 def only_dirs(paths: list[str]) -> list[str]:
@@ -402,55 +288,19 @@ def only_dirs(paths: list[str]) -> list[str]:
     /fake/dir/b
     /fake/dir/c
     """
-    dirs: list[str] = []
-    errs: list[str] = []
-    for p in paths:
-        if os.path.isdir(p):
-            dirs.append(p)
-        elif os.path.isfile(p):
-            continue
-        else:
-            errs.append(p)
-    if errs:
-        raise FileNotFoundError("\n".join(errs))
-    return dirs
+    raise NotImplementedError
 
 
 def set_keyword_ordering(sorted):
-    global sort_keywords
-    sort_keywords = sorted
+    raise NotImplementedError
 
 
 def map_keywords(keywords: list[str]):
-    mapped_keywords = []
-    keyword_info = {}
-    for keyword in keywords:
-        keyword_prefix = keyword.split("(")[0].lower().strip()
-        keyword_ind = KEYWORD_ID_DICT.get(keyword_prefix)
-        # keyword_ind can be 0 which if 0: evaluates to False
-        if keyword_ind is not None:
-            mapped_keywords.append(keyword_ind)
-            if keyword_prefix in ("intent", "dimension", "pass"):
-                keyword_substring = get_paren_substring(keyword)
-                if keyword_substring is not None:
-                    keyword_info[keyword_prefix] = keyword_substring
-    if sort_keywords:
-        mapped_keywords.sort()
-    return mapped_keywords, keyword_info
+    raise NotImplementedError
 
 
 def get_keywords(keywords: list, keyword_info: dict = None):
-    if keyword_info is None:
-        keyword_info = {}
-    keyword_strings = []
-    for keyword_id in keywords:
-        string_rep = KEYWORD_LIST[keyword_id]
-        addl_info = keyword_info.get(string_rep)
-        string_rep = string_rep.upper()
-        if addl_info is not None:
-            string_rep += f"({addl_info})"
-        keyword_strings.append(string_rep)
-    return keyword_strings
+    raise NotImplementedError
 
 
 def parenthetic_contents(string: str):
@@ -488,9 +338,7 @@ def get_paren_substring(string: str) -> str | None:
     >>> get_paren_substring('some line(a, b') is None
     True
     """
-    i1 = string.find("(")
-    i2 = string.rfind(")")
-    return string[i1 + 1 : i2] if -1 < i1 < i2 else None
+    raise NotImplementedError
 
 
 def get_paren_level(line: str) -> tuple[str, list[Range]]:
@@ -522,38 +370,7 @@ def get_paren_level(line: str) -> tuple[str, list[Range]]:
     ('', [Range(start=0, end=0)])
 
     """
-    if not line:
-        return "", [Range(0, 0)]
-    level = 0
-    in_string = False
-    string_char = ""
-    i1 = len(line)
-    sections: list[Range] = []
-    for i in range(len(line) - 1, -1, -1):
-        char = line[i]
-        if in_string:
-            if char == string_char:
-                in_string = False
-            continue
-        if char in ("(", "["):
-            level -= 1
-            if level == 0:
-                i1 = i
-            elif level < 0:
-                sections.append(Range(i + 1, i1))
-                break
-        elif char in (")", "]"):
-            level += 1
-            if level == 1:
-                sections.append(Range(i + 1, i1))
-        elif char in ("'", '"'):
-            in_string = True
-            string_char = char
-    if level == 0:
-        sections.append(Range(i, i1))
-    sections.reverse()
-    out_string = "".join(line[section.start : section.end] for section in sections)
-    return out_string, sections
+    raise NotImplementedError
 
 
 def get_var_stack(line: str) -> list[str]:
@@ -588,25 +405,7 @@ def get_var_stack(line: str) -> list[str]:
     >>> get_var_stack('')
     ['']
     """
-    if not line:
-        return [""]
-    final_var, sections = get_paren_level(line)
-    if final_var == "":
-        return [""]
-    # Continuation of variable after paren requires '%' character
-    iLast = 0
-    for i, section in enumerate(sections):
-        if not line[section.start : section.end].strip().startswith("%"):
-            iLast = i
-    final_var = "".join(
-        line[section.start : section.end] for section in sections[iLast:]
-    )
-    if final_var is not None:
-        final_var = "%".join([i.strip() for i in final_var.split("%")])
-        final_op_split: list[str] = FRegex.OBJBREAK.split(final_var)
-        return final_op_split[-1].split("%")
-    else:
-        return None
+    raise NotImplementedError
 
 
 def get_placeholders(arg_list: list[str]) -> tuple[str, str]:
@@ -634,16 +433,7 @@ def get_placeholders(arg_list: list[str]) -> tuple[str, str]:
     >>> get_placeholders(['x', 'y=2', 'z'])
     ('(x, y=2, z)', '(${1:x}, y=${2:2}, ${3:z})')
     """
-    place_holders = []
-    for i, arg in enumerate(arg_list):
-        opt_split = arg.split("=")
-        if len(opt_split) > 1:
-            place_holders.append(f"{opt_split[0]}=${{{i+1}:{opt_split[1]}}}")
-        else:
-            place_holders.append(f"${{{i+1}:{arg}}}")
-    arg_str = f"({', '.join(arg_list)})"
-    arg_snip = f"({', '.join(place_holders)})"
-    return arg_str, arg_snip
+    raise NotImplementedError
 
 
 def fortran_md(code: str, docs: str | None):
@@ -660,11 +450,4 @@ def fortran_md(code: str, docs: str | None):
     str
         Markdown string
     """
-    msg = ""
-    if code:
-        msg = "```{langid}\n"  # This gets inserted later
-        msg += f"{code}\n```"
-    # Add documentation
-    if docs:  # if docs is not None or ""
-        msg += f"\n-----\n{docs}"
-    return msg
+    raise NotImplementedError

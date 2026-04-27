@@ -32,24 +32,7 @@ class Scope(FortranObj):
         name: str,
         keywords: list = None,
     ):
-        super().__init__()
-        if keywords is None:
-            keywords = []
-        self.file_ast: FortranAST = file_ast
-        self.sline: int = line_number
-        self.eline: int = line_number
-        self.name: str = name
-        self.children: list[T[Scope]] = []
-        self.members: list = []
-        self.use: list[Use | Import] = []
-        self.keywords: list = keywords
-        self.inherit = None
-        self.parent = None
-        self.contains_start = None
-        self.implicit_line = None
-        self.FQSN: str = self.name.lower()
-        if file_ast.enc_scope_name is not None:
-            self.FQSN = f"{file_ast.enc_scope_name.lower()}::{self.name.lower()}"
+        raise NotImplementedError
 
     def copy_from(self, copy_source: Scope):
         # Pass the reference, we don't want shallow copy since that would still
@@ -57,45 +40,31 @@ class Scope(FortranObj):
         pass
 
     def add_use(self, use_mod: Use | Import):
-        self.use.append(use_mod)
+        raise NotImplementedError
 
     def set_inherit(self, inherit_type):
-        self.inherit = inherit_type
+        raise NotImplementedError
 
     def set_parent(self, parent_obj):
-        self.parent = parent_obj
+        raise NotImplementedError
 
     def set_implicit(self, implicit_flag, line_number):
-        self.implicit_vars = implicit_flag
-        self.implicit_line = line_number
+        raise NotImplementedError
 
     def mark_contains(self, line_number):
-        if self.contains_start is not None:
-            raise ValueError
-        self.contains_start = line_number
+        raise NotImplementedError
 
     def add_child(self, child):
-        self.children.append(child)
-        child.set_parent(self)
+        raise NotImplementedError
 
     def update_fqsn(self, enc_scope=None):
         pass
 
     def add_member(self, member):
-        self.members.append(member)
+        raise NotImplementedError
 
     def get_children(self, public_only=False) -> list[T[FortranObj]]:
-        if not public_only:
-            return copy.copy(self.children)
-        pub_children = []
-        for child in self.children:
-            if (child.vis < 0) or ((self.def_vis < 0) and (child.vis <= 0)):
-                continue
-            if child.name.startswith("#GEN_INT"):
-                pub_children.append(child)
-                continue
-            pub_children.append(child)
-        return pub_children
+        raise NotImplementedError
 
     def check_definitions(self, obj_tree) -> list[Diagnostic]:
         """Check for definition errors in scope"""

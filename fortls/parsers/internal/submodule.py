@@ -29,23 +29,16 @@ class Submodule(Module):
         name: str,
         ancestor_name: str = "",
     ):
-        super().__init__(file_ast, line_number, name)
-        self.ancestor_name = ancestor_name
-        self.ancestor_obj = None
+        raise NotImplementedError
 
     def get_type(self, no_link=False):
-        return SUBMODULE_TYPE_ID
+        raise NotImplementedError
 
     def get_desc(self):
         return "SUBMODULE"
 
     def get_ancestors(self):
-        if self.ancestor_obj is not None:
-            great_ancestors = self.ancestor_obj.get_ancestors()
-            if great_ancestors is not None:
-                return [self.ancestor_obj] + great_ancestors
-            return [self.ancestor_obj]
-        return []
+        raise NotImplementedError
 
     def resolve_inherit(self, obj_tree, inherit_version):
         pass

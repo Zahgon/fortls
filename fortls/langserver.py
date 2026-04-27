@@ -13,7 +13,10 @@ from pathlib import Path
 from typing import Pattern
 from urllib.error import URLError
 
-import json5
+try:
+    import json5
+except ImportError:
+    json5 = None
 from packaging import version
 
 # Local modules
@@ -71,123 +74,17 @@ TYPE_DEF_REGEX = re.compile(r"[ ]*(TYPE|CLASS)[ ]*\([a-z0-9_ ]*$", re.I)
 
 class LangServer:
     def __init__(self, conn, settings: dict):
-        self.conn: JSONRPC2Connection = conn
-        self.running: bool = True
-        self.root_path: str = None
-        self.workspace: dict[str, FortranFile] = {}
-        self.obj_tree: dict = {}
-        self.link_version = 0
-        self._version = version.parse(__version__)
-        # Parse a dictionary of the command line interface and make them into
-        # class variable. This way the command line and the file interfaces
-        # are always on sync, with the same default arguments
-        for k, v in settings.items():
-            # Do not parse command line debug arguments
-            if k.startswith("debug_") and k != "debug_log":
-                continue
-            setattr(self, k, v)
-
-        self.sync_type: int = 2 if self.incremental_sync else 1
-        self.post_messages = []
-        self.FORTRAN_SRC_EXT_REGEX: Pattern[str] = create_src_file_exts_str(
-            self.incl_suffixes
-        )
-        # Intrinsic (re-loaded during initialize)
-        (
-            self.statements,
-            self.keywords,
-            self.intrinsic_funs,
-            self.intrinsic_mods,
-        ) = load_intrinsics()
-        # Set object settings
-        set_keyword_ordering(self.sort_keywords)
+        raise NotImplementedError
 
     def post_message(self, msg: str, severity: int = Severity.error, exc_info=False):
-        self.conn.send_notification(
-            "window/showMessage", {"type": severity, "message": msg}
-        )
-        if severity == 1:
-            log.error(msg, exc_info=exc_info)
-        elif severity == 2:
-            log.warning(msg, exc_info=exc_info)
-        elif severity == 3:
-            log.info(msg, exc_info=exc_info)
+        raise NotImplementedError
 
     def run(self):
         # Run server
-        while self.running:
-            try:
-                request = self.conn.read_message()
-                self.handle(request)
-            except EOFError:
-                break
-            except Exception as e:
-                self.post_message(f"Unexpected error: {e}", exc_info=True)
-                break
-            else:
-                for message in self.post_messages:
-                    self.post_message(message[1], message[0])
-                self.post_messages = []
+        raise NotImplementedError
 
     def handle(self, request: dict):
-        def noop(request: dict):
-            pass
-
-        # Request handler
-        log.debug("REQUEST %s %s", request.get("id"), request.get("method"))
-        handler = {
-            "initialize": self.serve_initialize,
-            "textDocument/documentSymbol": self.serve_document_symbols,
-            "textDocument/completion": self.serve_autocomplete,
-            "textDocument/signatureHelp": self.serve_signature,
-            "textDocument/definition": self.serve_definition,
-            "textDocument/references": self.serve_references,
-            "textDocument/documentHighlight": self.serve_references,
-            "textDocument/hover": self.serve_hover,
-            "textDocument/implementation": self.serve_implementation,
-            "textDocument/rename": self.serve_rename,
-            "textDocument/didOpen": self.serve_onOpen,
-            "textDocument/didSave": self.serve_onSave,
-            "textDocument/didClose": self.serve_onClose,
-            "textDocument/didChange": self.serve_onChange,
-            "textDocument/codeAction": self.serve_codeActions,
-            "initialized": noop,
-            "workspace/didChangeWatchedFiles": noop,
-            "workspace/didChangeConfiguration": noop,
-            "workspace/symbol": self.serve_workspace_symbol,
-            "$/cancelRequest": noop,
-            "$/setTrace": noop,
-            "shutdown": noop,
-            "exit": self.serve_exit,
-        }.get(request["method"], self.serve_default)
-
-        # We handle notifications differently since we can't respond
-        if "id" not in request:
-            try:
-                handler(request)
-            except:
-                log.exception("error handling request: %s", request, exc_info=True)
-            return
-        #
-        try:
-            resp = handler(request)
-        except JSONRPC2Error as e:
-            self.conn.write_error(
-                request["id"], code=e.code, message=e.message, data=e.data
-            )
-            log.warning("RPC error handling request %s", request, exc_info=True)
-        except Exception as e:
-            self.conn.write_error(
-                request["id"],
-                code=-32603,
-                message=str(e),
-                data={
-                    "traceback": traceback.format_exc(),
-                },
-            )
-            log.warning("error handling request %s", request, exc_info=True)
-        else:
-            self.conn.write_response(request["id"], resp)
+        raise NotImplementedError
 
     def serve_initialize(self, request: dict):
         # Setup language server
@@ -348,10 +245,7 @@ class LangServer:
         JSONRPC2Error
             error with code -32601
         """
-        # Default handler (errors!)
-        raise JSONRPC2Error(
-            code=-32601, message=f"method {request['method']} not found"
-        )
+        raise NotImplementedError
 
     def _load_config_file(self) -> None:
         """Loads the configuration file for the Language Server"""
@@ -437,6 +331,4 @@ def update_recursion_limit(limit: int) -> None:
 
 class JSONRPC2Error(Exception):
     def __init__(self, code, message, data=None):
-        self.code = code
-        self.message = message
-        self.data = data
+        raise NotImplementedError

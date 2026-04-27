@@ -24,11 +24,10 @@ class AssociateMap:
 
 class Associate(Block):
     def __init__(self, file_ast: FortranAST, line_number: int, name: str):
-        super().__init__(file_ast, line_number, name)
-        self.links: list[AssociateMap] = []  # holds the info to associate variables
+        raise NotImplementedError
 
     def get_type(self, no_link=False):
-        return ASSOC_TYPE_ID
+        raise NotImplementedError
 
     def get_desc(self):
         return "ASSOCIATE"
@@ -56,9 +55,7 @@ class Associate(Block):
         fortran_var
             Variable object holding the ASSOCIATE block variable, pending resolution
         """
-        new_var = Variable(file_ast, line_number, bind_name, "UNKNOWN", [])
-        self.links.append(AssociateMap(new_var, bind_name, link_name))
-        return new_var
+        raise NotImplementedError
 
     def resolve_link(self, obj_tree):
         # Loop through the list of the associated variables map and resolve the links
