@@ -63,25 +63,7 @@ class Associate(Block):
     def resolve_link(self, obj_tree):
         # Loop through the list of the associated variables map and resolve the links
         # find the AST node that that corresponds to the variable with link_name
-        for assoc in self.links:
-            # TODO: extract the dimensions component from the link_name
-            # re.sub(r'\(.*\)', '', link_name) removes the dimensions component
-            # keywords = re.match(r'(.*)\((.*)\)', link_name).groups()
-            # now pass the keywords through the dimension_parser and set the keywords
-            # in the associate object. Hover should now pick the local keywords
-            # over the linked_object keywords
-            assoc.link_name = re.sub(r"\(.*\)", "", assoc.link_name)
-            var_stack = get_var_stack(assoc.link_name)
-            is_member = len(var_stack) > 1
-            if is_member:
-                type_scope = climb_type_tree(var_stack, self, obj_tree)
-                if type_scope is None:
-                    continue
-                var_obj = find_in_scope(type_scope, var_stack[-1], obj_tree)
-            else:
-                var_obj = find_in_scope(self, assoc.link_name, obj_tree)
-            if var_obj is not None:
-                assoc.var.link_obj = var_obj
+        pass
 
     def require_link(self):
         return True

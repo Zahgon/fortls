@@ -13,9 +13,7 @@ class Module(Scope):
         return "MODULE"
 
     def get_hover(self, long=False, drop_arg=-1) -> tuple[str, str]:
-        hover = f"{self.get_desc()} {self.name}"
-        doc_str = self.get_documentation()
-        return hover, doc_str
+        pass
 
     def check_valid_parent(self) -> bool:
-        return self.parent is None
+        pass

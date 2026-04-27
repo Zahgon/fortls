@@ -31,22 +31,16 @@ class Interface(Scope):
         return "INTERFACE"
 
     def is_callable(self):
-        return True
+        pass
 
     def is_external_int(self):
-        return self.external
+        pass
 
     def is_abstract(self):
-        return self.abstract
+        pass
 
     def resolve_link(self, obj_tree):
-        if self.parent is None:
-            return
-        self.mems = []
-        for member in self.members:
-            mem_obj = find_in_scope(self.parent, member, obj_tree)
-            if mem_obj is not None:
-                self.mems.append(mem_obj)
+        pass
 
     def require_link(self):
         return True

@@ -346,26 +346,12 @@ def read_sub_def(
     tuple[Literal["sub"], SUB_info] | None
         a SUB_info dataclass object
     """
-    # Get all the keyword modifier matches
-    keywords = re.findall(FRegex.SUB_MOD, line)
-    # remove modifiers from line
-    line = re.sub(FRegex.SUB_MOD, "", line)
-    name, args, _ = get_procedure_modifiers(line, FRegex.SUB)
-    if name is None:
-        return None
-
-    return "sub", SubInfo(name, args, keywords, mod_flag)
+    pass
 
 
 def read_block_def(line: str) -> tuple[Literal["block"], str] | None:
     """Attempt to read BLOCK definition line"""
-    block_match = FRegex.BLOCK.match(line)
-    if block_match:
-        name: str = block_match.group(1)
-        if name:
-            name = name.replace(":", " ").strip()
-        return "block", name
-    return None
+    pass
 
 
 def read_do_def(line: str) -> tuple[Literal["do"], str] | None:
@@ -376,12 +362,7 @@ def read_do_def(line: str) -> tuple[Literal["do"], str] | None:
     tuple[Literal["do"], str] | None
         Tuple with "do" and a fixed format tag if present
     """
-    line_stripped = strip_strings(line, maintain_len=True)
-    line_no_comment = line_stripped.split("!")[0].rstrip()
-    do_match = FRegex.DO.match(line_no_comment)
-    if do_match:
-        return "do", do_match.group(1).strip()
-    return None
+    pass
 
 
 def read_where_def(line: str) -> tuple[Literal["where"], bool] | None:
@@ -392,20 +373,7 @@ def read_where_def(line: str) -> tuple[Literal["where"], bool] | None:
     tuple[Literal["where"], bool] | None
         Tuple with "where" and a boolean indicating if labelled on unlabelled
     """
-    line_stripped = strip_strings(line, maintain_len=True)
-    line_no_comment = line_stripped.split("!")[0].rstrip()
-    # Match WHERE blocks
-    where_match = FRegex.WHERE.match(line_no_comment)
-    if where_match:
-        trailing_line = line[where_match.end(0) :]
-        close_paren = find_paren_match(trailing_line)
-        if close_paren < 0:
-            return "where", True
-        if FRegex.WORD.match(trailing_line[close_paren + 1 :].strip()):
-            return "where", True
-        else:
-            return "where", False
-    return None
+    pass
 
 
 def read_if_def(line: str) -> tuple[Literal["if"], None] | None:
@@ -416,219 +384,51 @@ def read_if_def(line: str) -> tuple[Literal["if"], None] | None:
     tuple[Literal["if"], None] | None
         A Literal "if" and None tuple
     """
-    line_stripped = strip_strings(line, maintain_len=True)
-    line_no_comment = line_stripped.split("!")[0].rstrip()
-    if FRegex.IF.match(line_no_comment) and FRegex.THEN.search(line_no_comment):
-        return "if", None
-    return None
+    pass
 
 
 def read_associate_def(line: str):
-    assoc_match = FRegex.ASSOCIATE.match(line)
-    if assoc_match is not None:
-        trailing_line = line[assoc_match.end(0) :]
-        match_char = find_paren_match(trailing_line)
-        if match_char < 0:
-            return "assoc", []
-        var_words = separate_def_list(trailing_line[:match_char].strip())
-        return "assoc", var_words
+    pass
 
 
 def read_select_def(line: str):
     """Attempt to read SELECT definition line"""
-    select_match = FRegex.SELECT.match(line)
-    select_desc = None
-    select_binding = None
-    if select_match is None:
-        select_type_match = FRegex.SELECT_TYPE.match(line)
-        if select_type_match is None:
-            select_default_match = FRegex.SELECT_DEFAULT.match(line)
-            if select_default_match is None:
-                return None
-            else:
-                return "select", SelectInfo(4, None, None)
-        select_type = 3
-        select_desc = select_type_match.group(1).upper()
-        select_binding = select_type_match.group(2)
-    else:
-        select_word = select_match.group(1)
-        select_type = -1
-        if select_word.lower().startswith("case"):
-            select_type = 1
-        elif select_word.lower().startswith("type"):
-            select_type = 2
-        select_binding = select_match.group(2)
-    return "select", SelectInfo(select_type, select_binding, select_desc)
+    pass
 
 
 def read_type_def(line: str):
     """Attempt to read TYPE definition line"""
-    type_match = FRegex.TYPE_DEF.match(line)
-    if type_match is None:
-        return None
-    trailing_line = line[type_match.end(1) :].split("!")[0]
-    trailing_line = trailing_line.strip()
-    # Parse keywords
-    keyword_match = FRegex.TATTR_LIST.match(trailing_line)
-    keywords: list[str] = []
-    parent = None
-    while keyword_match:
-        keyword_strip = keyword_match.group(0).replace(",", " ").strip().upper()
-        extend_match = FRegex.EXTENDS.match(keyword_strip)
-        if extend_match:
-            parent = extend_match.group(1).lower()
-        else:
-            keywords.append(keyword_strip)
-        # Get visibility and/or extends/abstract modifiers
-        trailing_line = trailing_line[keyword_match.end(0) :]
-        keyword_match = FRegex.TATTR_LIST.match(trailing_line)
-    # Get name
-    line_split = trailing_line.split("::")
-    if len(line_split) == 1:
-        if len(keywords) > 0 and parent is None:
-            return None
-        else:
-            if trailing_line.split("(")[0].strip().lower() == "is":
-                return None
-            trailing_line = line_split[0]
-    else:
-        trailing_line = line_split[1]
-    #
-    word_match = FRegex.WORD.match(trailing_line.strip())
-    if word_match:
-        name: str = word_match.group(0)
-    else:
-        return None
-    #
-    return "typ", ClassInfo(name, parent, keywords)
+    pass
 
 
 def read_enum_def(line: str):
     """Attempt to read ENUM definition line"""
-    if FRegex.ENUM_DEF.match(line):
-        return "enum", None
-    return None
+    pass
 
 
 def read_generic_def(line: str):
     """Attempt to read generic procedure definition line"""
-    generic_match = FRegex.GENERIC_PRO.match(line)
-    if generic_match is None:
-        return None
-    #
-    trailing_line = line[generic_match.end(0) - 1 :].split("!")[0].strip()
-    if len(trailing_line) == 0:
-        return None
-    # Set visibility
-    if generic_match.group(2) is None:
-        vis_flag = 0
-    else:
-        if generic_match.group(2).lower() == "private":
-            vis_flag = -1
-        else:
-            vis_flag = 1
-    #
-    i1 = trailing_line.find("=>")
-    if i1 < 0:
-        return None
-    bound_name: str = trailing_line[:i1].strip()
-    if FRegex.GEN_ASSIGN.match(bound_name):
-        return None
-    pro_list = trailing_line[i1 + 2 :].split(",")
-    #
-    pro_out: list[str] = []
-    for bound_pro in pro_list:
-        if len(bound_pro.strip()) > 0:
-            pro_out.append(bound_pro.strip())
-    if len(pro_out) == 0:
-        return None
-    #
-    return "gen", GenProcDefInfo(bound_name, pro_out, vis_flag)
+    pass
 
 
 def read_mod_def(line: str):
     """Attempt to read MODULE and MODULE PROCEDURE, MODULE FUNCTION definition lines"""
-    # Get all the keyword modifier mathces
-    keywords = re.findall(FRegex.SUB_MOD, line)
-    # remove modifiers from line
-    line = re.sub(FRegex.SUB_MOD, "", line)
-
-    mod_match = FRegex.MOD.match(line)
-    if mod_match is None:
-        return None
-
-    name = mod_match.group(1)
-    if name.lower() == "procedure":
-        trailing_line = line[mod_match.end(1) :]
-        pro_names = []
-        line_split = trailing_line.split(",")
-        for name in line_split:
-            pro_names.append(name.strip().lower())
-        return "int_pro", pro_names
-    # Check for submodule definition
-    trailing_line = line[mod_match.start(1) :]
-    # module procedure
-    sub_res = read_sub_def(trailing_line, mod_flag=True)
-    if sub_res is not None:
-        return sub_res
-    # module function
-    fun_res = read_var_def(trailing_line, fun_only=True)
-    if fun_res is not None:
-        fun_res[1].mod_flag = True
-        fun_res[1].keywords = keywords
-        return fun_res
-    fun_res = read_fun_def(trailing_line, mod_flag=True)
-    if fun_res is not None:
-        fun_res[1].keywords = keywords
-        return fun_res
-    return "mod", name
+    pass
 
 
 def read_submod_def(line: str):
     """Attempt to read SUBMODULE definition line"""
-    submod_match = FRegex.SUBMOD.match(line)
-    if submod_match is None:
-        return None
-
-    parent_name: str = ""
-    name: str = ""
-    trailing_line = line[submod_match.end(0) :].split("!")[0]
-    trailing_line = trailing_line.strip()
-    parent_match = FRegex.WORD.match(trailing_line)
-    if parent_match:
-        parent_name = parent_match.group(0).lower()
-        if len(trailing_line) > parent_match.end(0) + 1:
-            trailing_line = trailing_line[parent_match.end(0) + 1 :].strip()
-        else:
-            trailing_line = ""
-
-    name_match = FRegex.WORD.search(trailing_line)
-    if name_match:
-        name = name_match.group(0).lower()
-    return "smod", SmodInfo(name, parent_name)
+    pass
 
 
 def read_prog_def(line: str) -> tuple[Literal["prog"], str] | None:
     """Attempt to read PROGRAM definition line"""
-    prog_match = FRegex.PROG.match(line)
-    if prog_match is None:
-        return None
-    return "prog", prog_match.group(1)
+    pass
 
 
 def read_int_def(line: str) -> tuple[Literal["int"], InterInfo] | None:
     """Attempt to read INTERFACE definition line"""
-    int_match = FRegex.INT.match(line)
-    if int_match is None:
-        return None
-
-    int_name = int_match.group(2).lower()
-    is_abstract = int_match.group(1) is not None
-    if int_name == "":
-        return "int", InterInfo(None, is_abstract)
-    if int_name == "assignment" or int_name == "operator":
-        return "int", InterInfo(None, False)
-    return "int", InterInfo(int_match.group(2), is_abstract)
+    pass
 
 
 def read_use_stmt(line: str) -> tuple[Literal["use"], Use] | None:
@@ -653,49 +453,17 @@ def read_use_stmt(line: str) -> tuple[Literal["use"], Use] | None:
 
 def read_imp_stmt(line: str) -> tuple[Literal["import"], Import] | None:
     """Attempt to read IMPORT statement"""
-    import_match = FRegex.IMPORT.match(line)
-    if import_match is None:
-        return None
-
-    import_type = import_match.groupdict()
-    is_empty = all(value is None for value in import_type.values())
-    # import
-    # import, all
-    if is_empty or (import_type["spec"] and import_type["spec"].lower() == "all"):
-        return "import", Import("#import", ImportTypes.ALL)
-    # import, none
-    elif import_type["spec"] and import_type["spec"].lower() == "none":
-        return "import", Import("#import", ImportTypes.NONE)
-    # import, only: a, b, c
-    # import :: a, b, c
-    # import a, b, c
-    trailing_line = line[import_match.end(0) - 1 :].lower()
-    import_list = {import_obj.strip() for import_obj in trailing_line.split(",")}
-    return "import", Import("#import", ImportTypes.ONLY, import_list)
+    pass
 
 
 def read_inc_stmt(line: str) -> tuple[Literal["inc"], str] | None:
     """Attempt to read INCLUDE statement"""
-    inc_match = FRegex.INCLUDE.match(line)
-    if inc_match is None:
-        return None
-
-    inc_path: str = inc_match.group(1)
-    return "inc", inc_path
+    pass
 
 
 def read_vis_stmnt(line: str) -> tuple[Literal["vis"], VisInfo] | None:
     """Attempt to read PUBLIC/PRIVATE statement"""
-    vis_match = FRegex.VIS.match(line)
-    if vis_match is None:
-        return None
-
-    vis_type = 0
-    if vis_match.group(1).lower() == "private":
-        vis_type = 1
-    trailing_line = line[vis_match.end(0) :].split("!")[0]
-    mod_words = FRegex.WORD.findall(trailing_line)
-    return "vis", VisInfo(vis_type, mod_words)
+    pass
 
 
 def_tests = [
@@ -913,101 +681,7 @@ class FortranFile:
 
     def apply_change(self, change: dict) -> bool:
         """Apply a change to the file."""
-
-        def check_change_reparse(line_no: int) -> bool:
-            if (line_no < 0) or (line_no > self.nLines - 1):
-                return True
-            pre_lines, curr_line, _ = self.get_code_line(line_no, forward=False)
-            # Skip comment lines
-            if self.fixed:
-                if FRegex.FIXED_COMMENT.match(curr_line):
-                    return False
-            else:
-                if FRegex.FREE_COMMENT.match(curr_line):
-                    return False
-            # Check for line labels and semicolons
-            full_line = "".join(pre_lines) + curr_line
-            full_line, line_label = strip_line_label(full_line)
-            if line_label is not None:
-                return True
-            line_stripped = strip_strings(full_line, maintain_len=True)
-            if line_stripped.find(";") >= 0:
-                return True
-            # Find trailing comments
-            comm_ind = line_stripped.find("!")
-            if comm_ind >= 0:
-                line_no_comment = full_line[:comm_ind]
-            else:
-                line_no_comment = full_line
-            # Various single line tests
-            if FRegex.END_WORD.match(line_no_comment):
-                return True
-            if FRegex.IMPLICIT.match(line_no_comment):
-                return True
-            if FRegex.CONTAINS.match(line_no_comment):
-                return True
-            # Generic "non-definition" line
-            if FRegex.NON_DEF.match(line_no_comment):
-                return False
-            # Loop through tests
-            for test in def_tests:
-                if test(line_no_comment):
-                    return True
-            return False
-
-        self.hash = None
-        text = change.get("text", "")
-        change_range = change.get("range")
-        if len(text) == 0:
-            text_split = [""]
-        else:
-            text_split = splitlines(text)
-            # Check for ending newline
-            if (text[-1] == "\n") or (text[-1] == "\r"):
-                text_split.append("")
-
-        if change_range is None:
-            # The whole file has changed
-            self.set_contents(text_split)
-            return True
-
-        start_line = change_range["start"]["line"]
-        start_col = change_range["start"]["character"]
-        end_line = change_range["end"]["line"]
-        end_col = change_range["end"]["character"]
-
-        # Check for an edit occurring at the very end of the file
-        if start_line == self.nLines:
-            self.set_contents(self.contents_split + text_split)
-            return True
-
-        # Check for single line edit
-        if (start_line == end_line) and (len(text_split) == 1):
-            prev_line = self.contents_split[start_line]
-            self.contents_split[start_line] = (
-                prev_line[:start_col] + text + prev_line[end_col:]
-            )
-            self.contents_pp[start_line] = self.contents_split[start_line]
-            return check_change_reparse(start_line)
-
-        # Apply standard change to document
-        new_contents = []
-        for i, line in enumerate(self.contents_split):
-            if (i < start_line) or (i > end_line):
-                new_contents.append(line)
-                continue
-
-            if i == start_line:
-                for j, change_line in enumerate(text_split):
-                    if j == 0:
-                        new_contents.append(line[:start_col] + change_line)
-                    else:
-                        new_contents.append(change_line)
-
-            if i == end_line:
-                new_contents[-1] += line[end_col:]
-        self.set_contents(new_contents)
-        return True
+        pass
 
     def set_contents(self, contents_split: list, detect_format: bool = True):
         """Set file contents"""
@@ -1157,27 +831,7 @@ class FortranFile:
         backward: bool = False,
         pp_content: bool = False,
     ) -> tuple[int, Range]:
-        back_lines, curr_line, forward_lines = self.get_code_line(
-            line_no, forward=forward, backward=backward, pp_content=pp_content
-        )
-        word_range = Range(-1, -1)
-        if curr_line is not None:
-            find_word_lower = word.lower()
-            word_range = find_word_in_line(curr_line.lower(), find_word_lower)
-        if backward and (word_range.start < 0):
-            back_lines.reverse()
-            for i, line in enumerate(back_lines):
-                word_range = find_word_in_line(line.lower(), find_word_lower)
-                if word_range.start >= 0:
-                    line_no -= i + 1
-                    return line_no, word_range
-        if forward and (word_range.start < 0):
-            for i, line in enumerate(forward_lines):
-                word_range = find_word_in_line(line.lower(), find_word_lower)
-                if word_range.start >= 0:
-                    line_no += i + 1
-                    return line_no, word_range
-        return line_no, word_range
+        pass
 
     def preprocess(
         self, pp_defs: dict = None, include_dirs: set = None, debug: bool = False
@@ -1197,38 +851,7 @@ class FortranFile:
         return pp_skips, pp_defines
 
     def check_file(self, obj_tree, max_line_length=-1, max_comment_line_length=-1):
-        diagnostics = []
-        if (max_line_length > 0) or (max_comment_line_length > 0):
-            msg_line = f'Line length exceeds "max_line_length" ({max_line_length})'
-            msg_comment = (
-                'Comment line length exceeds "max_comment_line_length"'
-                f" ({max_comment_line_length})"
-            )
-
-            if self.fixed:
-                COMMENT_LINE_MATCH = FRegex.FIXED_COMMENT
-            else:
-                COMMENT_LINE_MATCH = FRegex.FREE_COMMENT
-            for i, line in enumerate(self.contents_split):
-                if COMMENT_LINE_MATCH.match(line) is None:
-                    if 0 < max_line_length < len(line):
-                        self.ast.add_error(
-                            msg_line, Severity.warn, i + 1, max_line_length, len(line)
-                        )
-                else:
-                    if 0 < max_comment_line_length < len(line):
-                        self.ast.add_error(
-                            msg_comment,
-                            Severity.warn,
-                            i + 1,
-                            max_comment_line_length,
-                            len(line),
-                        )
-        errors, diags_ast = self.ast.check_file(obj_tree)
-        diagnostics += diags_ast
-        for error in errors:
-            diagnostics.append(error.build(self))
-        return diagnostics
+        pass
 
     def parse(
         self,
@@ -1890,35 +1513,7 @@ class FortranFile:
 
         def format(docs: list[str]) -> str:
             """Format docstrings and parse for Doxygen tags"""
-            if len(docs) == 1:
-                return f"{docs[0]}"
-            docstr = ""
-            has_args = True
-            idx_args = -1
-            for i, line in enumerate(docs):
-                if line.startswith("@brief"):
-                    docstr += line.replace("@brief", "", 1).strip() + "\n"
-                elif line.startswith("@param"):
-                    if has_args:
-                        docstr += "\n**Parameters:**  \n"
-                        has_args = False
-                        idx_args = len(docstr)
-                    docstr += re.sub(
-                        r"[@\\]param(?:[\[\(]\s*[\w,]+\s*[\]\)])?\s+(.*?)\s+",
-                        r"  \n`\1` - ",
-                        line + " ",
-                    )
-                elif line.startswith("@return"):
-                    docstr += "\n**Returns:**  \n"
-                    docstr += line.replace("@return", "", 1).strip() + "\n"
-                else:
-                    docstr += line.strip() + "\n"
-            # Remove new line characters from 1st @param line
-            if idx_args > 0:
-                docstr = docstr[: idx_args - 3] + docstr[idx_args:].replace(
-                    "  \n ", "", 1
-                )
-            return docstr
+            pass
 
         def add_line_comment(file_ast: FortranAST, docs: list[str]):
             # Handle dangling comments from previous line

@@ -27,16 +27,12 @@ class Use:
 
     @property
     def line_number(self):
-        return self._line_no
+        pass
 
     @line_number.setter
     def line_number(self, line_number: int):
-        self._line_no = line_number
+        pass
 
     def rename(self, only_list: list[str] = None):
         """Rename ONLY:, statements"""
-        if only_list is None:
-            only_list = []
-        if not only_list:
-            only_list = self.only_list
-        return [self.rename_map.get(only_name, only_name) for only_name in only_list]
+        pass

@@ -27,19 +27,19 @@ class FortranObj:
         self.doc_str = doc_str
 
     def update_fqsn(self, enc_scope=None):
-        return None
+        pass
 
     def end(self, line_number: int):
         self.eline = line_number
 
     def resolve_inherit(self, obj_tree, inherit_version):
-        return None
+        pass
 
     def require_inherit(self):
         return False
 
     def resolve_link(self, obj_tree):
-        return None
+        pass
 
     def require_link(self):
         return False
@@ -54,23 +54,22 @@ class FortranObj:
         return "unknown"
 
     def get_snippet(self, name_replace=None, drop_arg=-1):
-        return None, None
+        pass
 
     def get_documentation(self):
-        return self.doc_str
+        pass
 
     def get_hover(self, long=False, drop_arg=-1) -> tuple[str | None, str | None]:
-        return None, None
+        pass
 
     def get_hover_md(self, long=False, drop_arg=-1) -> str:
-        msg, docs = self.get_hover(long, drop_arg)
-        return fortran_md(msg, docs)
+        pass
 
     def get_signature(self, drop_arg=-1):
-        return None, None, None
+        pass
 
     def get_interface(self, name_replace=None, drop_arg=-1, change_strings=None):
-        return None
+        pass
 
     def get_children(self, public_only=False):
         return []
@@ -79,41 +78,34 @@ class FortranObj:
         return []
 
     def get_diagnostics(self):
-        return []
+        pass
 
     def get_implicit(self):
-        if self.parent is None:
-            return self.implicit_vars
-        parent_implicit = self.parent.get_implicit()
-        if (self.implicit_vars is not None) or (parent_implicit is None):
-            return self.implicit_vars
-        return parent_implicit
+        pass
 
     def get_actions(self, sline, eline):
-        return None
+        pass
 
     def is_optional(self):
-        return False
+        pass
 
     def is_mod_scope(self):
-        return False
+        pass
 
     def is_callable(self):
-        return False
+        pass
 
     def is_external_int(self):
-        return False
+        pass
 
     def is_abstract(self):
-        return False
+        pass
 
     def req_named_end(self):
         return False
 
     def check_valid_parent(self):
-        return True
+        pass
 
     def check_definition(self, obj_tree, known_types: dict = None, interface=False):
-        if known_types is None:
-            known_types = {}
-        return None, known_types
+        pass

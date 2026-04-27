@@ -65,21 +65,10 @@ class Variable(FortranObj):
             self.is_external = True
 
     def update_fqsn(self, enc_scope=None):
-        if enc_scope is not None:
-            self.FQSN = f"{enc_scope.lower()}::{self.name.lower()}"
-        else:
-            self.FQSN = self.name.lower()
-        for child in self.children:
-            child.update_fqsn(self.FQSN)
+        pass
 
     def resolve_link(self, obj_tree):
-        self.link_obj = None
-        if self.link_name is None:
-            return
-        if self.parent is not None:
-            link_obj = find_in_scope(self.parent, self.link_name, obj_tree)
-            if link_obj is not None:
-                self.link_obj = link_obj
+        pass
 
     def require_link(self):
         return self.link_name is not None
@@ -114,32 +103,16 @@ class Variable(FortranObj):
 
     # XXX: unused delete or use for associate blocks
     def set_dim(self, dim_str):
-        if KEYWORD_ID_DICT["dimension"] not in self.keywords:
-            self.keywords.append(KEYWORD_ID_DICT["dimension"])
-            self.keyword_info["dimension"] = dim_str
-            self.keywords.sort()
+        pass
 
     def get_snippet(self, name_replace=None, drop_arg=-1):
-        name = name_replace if name_replace is not None else self.name
-        if self.link_obj is not None:
-            return self.link_obj.get_snippet(name, drop_arg)
-        # Normal variable
-        return None, None
+        pass
 
     def get_hover(self, long=False, drop_arg=-1) -> tuple[str, str]:
-        doc_str = self.get_documentation()
-        # In associated blocks we need to fetch the desc and keywords of the
-        # linked object
-        hover_str = ", ".join([self.get_desc()] + self.get_keywords())
-        # If this is not a preprocessor variable, we can append the variable name
-        if not hover_str.startswith("#"):
-            hover_str += f" :: {self.name}"
-        if self.is_parameter() and self.param_val:
-            hover_str += f" = {self.param_val}"
-        return hover_str, doc_str
+        pass
 
     def get_hover_md(self, long=False, drop_arg=-1):
-        return fortran_md(*self.get_hover(long, drop_arg))
+        pass
 
     def get_keywords(self):
         # TODO: if local keywords are set they should take precedence over link_obj
@@ -150,10 +123,10 @@ class Variable(FortranObj):
         return get_keywords(self.keywords, self.keyword_info)
 
     def is_optional(self):
-        return self.keywords.count(KEYWORD_ID_DICT["optional"]) > 0
+        pass
 
     def is_callable(self):
-        return self.callable
+        pass
 
     def is_parameter(self):
         return self.is_const
@@ -166,68 +139,9 @@ class Variable(FortranObj):
         self.is_external = True
 
     def check_definition(self, obj_tree, known_types=None, interface=False):
-        if known_types is None:
-            known_types = {}
-        # Check for type definition in scope
-        type_match = FRegex.DEF_KIND.match(self.get_desc(no_link=True))
-        if type_match is not None:
-            var_type = type_match.group(1).strip().lower()
-            if var_type == "procedure":
-                return None, known_types
-            desc_obj_name = type_match.group(2).strip().lower()
-            if desc_obj_name not in known_types:
-                type_def = find_in_scope(
-                    self.parent,
-                    desc_obj_name,
-                    obj_tree,
-                    interface=interface,
-                )
-                if type_def is None:
-                    self._check_definition_type_def(
-                        obj_tree, desc_obj_name, known_types, type_match
-                    )
-                else:
-                    known_types[desc_obj_name] = (0, type_def)
-            type_info = known_types[desc_obj_name]
-            if type_info is not None and type_info[0] == 1:
-                if interface:
-                    out_diag = Diagnostic(
-                        self.sline - 1,
-                        message=f'Object "{desc_obj_name}" not imported in interface',
-                        severity=1,
-                        find_word=desc_obj_name,
-                    )
-                else:
-                    out_diag = Diagnostic(
-                        self.sline - 1,
-                        message=f'Object "{desc_obj_name}" not found in scope',
-                        severity=1,
-                        find_word=desc_obj_name,
-                    )
-                    type_def = type_info[1]
-                    out_diag.add_related(
-                        path=type_def.file_ast.path,
-                        line=type_def.sline - 1,
-                        message="Possible object",
-                    )
-                return out_diag, known_types
-        return None, known_types
+        pass
 
     def _check_definition_type_def(
         self, obj_tree, desc_obj_name, known_types, type_match
     ):
-        type_defs = find_in_workspace(
-            obj_tree,
-            desc_obj_name,
-            filter_public=True,
-            exact_match=True,
-        )
-        known_types[desc_obj_name] = None
-        var_type = type_match.group(1).strip().lower()
-        filter_id = VAR_TYPE_ID
-        if var_type in ["class", "type"]:
-            filter_id = CLASS_TYPE_ID
-        for type_def in type_defs:
-            if type_def.get_type() == filter_id:
-                known_types[desc_obj_name] = (1, type_def)
-                break
+        pass

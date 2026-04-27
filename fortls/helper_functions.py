@@ -145,10 +145,10 @@ def strip_strings(in_line: str, maintain_len: bool = False) -> str:
     """
 
     def repl_sq(m):
-        return "'{}'".format(" " * (len(m.group()) - 2))
+        pass
 
     def repl_dq(m):
-        return '"{}"'.format(" " * (len(m.group()) - 2))
+        pass
 
     if maintain_len:
         out_line = FRegex.SQ_STRING.sub(repl_sq, in_line)
@@ -462,13 +462,7 @@ def parenthetic_contents(string: str):
     >>> list(parenthetic_contents('character*(10*size(val(1), 2)) :: name'))
     [('1', 22, 2), ('val(1), 2', 18, 1), ('10*size(val(1), 2)', 10, 0)]
     """
-    stack = []
-    for i, c in enumerate(string):
-        if c == "(":
-            stack.append(i)
-        elif c == ")" and stack:
-            start = stack.pop()
-            yield (string[start + 1 : i], start, len(stack))
+    pass
 
 
 def get_paren_substring(string: str) -> str | None:

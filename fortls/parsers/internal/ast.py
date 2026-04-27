@@ -205,15 +205,7 @@ class FortranAST:
         return [self.none_scope]
 
     def get_inner_scope(self, line_number: int):
-        scope_sline = -1
-        curr_scope = None
-        for scope in self.scope_list:
-            if scope.sline > scope_sline and scope.sline <= line_number <= scope.eline:
-                curr_scope = scope
-                scope_sline = scope.sline
-        if (curr_scope is None) and (self.none_scope is not None):
-            return self.none_scope
-        return curr_scope
+        pass
 
     def get_object(self, FQSN: str):
         def find_child_by_name(parent, name):
@@ -252,37 +244,10 @@ class FortranAST:
         return current
 
     def resolve_includes(self, workspace, path: str | None = None):
-        file_dir = os.path.dirname(self.path)
-        for inc in self.include_statements:
-            file_path = os.path.normpath(os.path.join(file_dir, inc.path))
-            if path and path != file_path:
-                continue
-            parent_scope = self.get_inner_scope(inc.line_number)
-            added_entities = inc.scope_objs
-            if file_path in workspace:
-                include_file = workspace[file_path]
-                include_ast = include_file.ast
-                inc.file = include_file
-                if include_ast.none_scope:
-                    if include_ast.inc_scope is None:
-                        include_ast.inc_scope = include_ast.none_scope
-                    # Remove old objects
-                    for obj in added_entities:
-                        parent_scope.children.remove(obj)
-                    added_entities = []
-                    for child in include_ast.inc_scope.children:
-                        added_entities.append(child)
-                        if parent_scope is not None:
-                            parent_scope.add_child(child)
-                            child.update_fqsn(parent_scope.FQSN)
-                    include_ast.none_scope = parent_scope
-                    inc.scope_objs = added_entities
+        pass
 
     def resolve_links(self, obj_tree, link_version):
-        for inherit_obj in self.inherit_objs:
-            inherit_obj.resolve_inherit(obj_tree, inherit_version=link_version)
-        for linkable_obj in self.linkable_objs:
-            linkable_obj.resolve_link(obj_tree)
+        pass
 
     def close_file(self, line_number: int):
         # Close open scopes
@@ -303,26 +268,4 @@ class FortranAST:
                 obj.set_visibility(1)
 
     def check_file(self, obj_tree):
-        errors = []
-        tmp_list = self.scope_list[:]  # shallow copy
-        if self.none_scope is not None:
-            tmp_list += [self.none_scope]
-        for error in self.end_errors:
-            if error[0] >= 0:
-                message = f"Unexpected end of scope at line {error[0]}"
-            else:
-                message = "Unexpected end statement: No open scopes"
-            errors.append(Diagnostic(error[1] - 1, message=message, severity=1))
-        for scope in tmp_list:
-            if not scope.check_valid_parent():
-                errors.append(
-                    Diagnostic(
-                        scope.sline - 1,
-                        message=f'Invalid parent for "{scope.get_desc()}" declaration',
-                        severity=1,
-                    )
-                )
-            errors += scope.check_use(obj_tree)
-            errors += scope.check_definitions(obj_tree)
-            errors += scope.get_diagnostics()
-        return errors, self.parse_errors
+        pass

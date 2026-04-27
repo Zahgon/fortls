@@ -59,33 +59,19 @@ class Intrinsic(FortranObj):
         return "INTRINSIC"
 
     def get_snippet(self, name_replace=None, drop_arg=-1):
-        if self.args == "":
-            if self.type >= 14:
-                return None, None
-            arg_str = "()"
-            arg_snip = None
-        else:
-            arg_list = self.args.split(",")
-            arg_str, arg_snip = get_placeholders(arg_list)
-        name = name_replace if name_replace is not None else self.name
-        snippet = name + arg_snip if arg_snip is not None else None
-        return name + arg_str, snippet
+        pass
 
     def get_signature(self):
-        arg_sigs = [{"label": arg} for arg in self.args.split(",")]
-        call_sig, _ = self.get_snippet()
-        return call_sig, self.doc_str, arg_sigs
+        pass
 
     def get_hover(self, long=False):
-        return None, self.doc_str
+        pass
 
     def get_hover_md(self, long=False):
-        msg, docs = self.get_hover(long)
-        msg = msg or ""
-        return fortran_md(msg, docs)
+        pass
 
     def is_callable(self):
-        return self.type == 2
+        pass
 
 
 def load_intrinsics():
@@ -265,22 +251,4 @@ def get_intrinsic_keywords(statements, keywords, context=-1):
 
 
 def update_m_intrinsics():
-    try:
-        files = glob.glob("M_intrinsics/md3/*.md")
-        markdown_intrinsics = {}
-        for f in sorted(files):
-            key = f.replace("M_intrinsics/md3/", "")
-            key = key.replace(".md", "").upper()  # remove md extension
-            val = Path(f).read_text()
-            # remove manpage tag
-            val = val.replace(f"**{key.lower()}**(3)", f"**{key.lower()}**")
-            val = val.replace(f"**{key.upper()}**(3)", f"**{key.upper()}**")
-            markdown_intrinsics[key] = val
-
-        with open(
-            Path(__file__).parent / "intrinsic.procedures.markdown.json", "w"
-        ) as f:
-            json.dump(markdown_intrinsics, f, indent=2)
-            f.write("\n")  # add newline at end of file
-    except Exception as e:
-        print(e)
+    pass

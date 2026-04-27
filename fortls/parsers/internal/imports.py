@@ -38,8 +38,8 @@ class Import(Use):
     @property
     def scope(self):
         """Parent scope of IMPORT statement i.e. parent of the interface"""
-        return self._scope
+        pass
 
     @scope.setter
     def scope(self, scope: Scope):
-        self._scope = scope
+        pass

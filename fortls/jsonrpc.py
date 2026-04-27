@@ -150,16 +150,7 @@ class JSONRPC2Connection:
         self._send(body)
 
     def send_request(self, method, params):
-        rid = self._next_id
-        self._next_id += 1
-        body = {
-            "jsonrpc": "2.0",
-            "id": rid,
-            "method": method,
-            "params": params,
-        }
-        self._send(body)
-        return self.read_message(want=lambda msg: msg.get("id") == rid)
+        pass
 
     def send_notification(self, method, params):
         body = {
@@ -175,34 +166,7 @@ class JSONRPC2Connection:
         The responses is a generator where the nth response corresponds
         with the nth request. Users must read the generator until the end,
         otherwise you will leak a thread."""
-
-        # We communicate the request ids using a thread safe queue.
-        # It also allows us to bound the number of concurrent requests.
-        q = queue.Queue(100)
-
-        def send():
-            for method, params in requests:
-                rid = self._next_id
-                self._next_id += 1
-                q.put(rid)
-                body = {
-                    "jsonrpc": "2.0",
-                    "id": rid,
-                    "method": method,
-                    "params": params,
-                }
-                self._send(body)
-
-            # Sentinel value to indicate we are done
-            q.put(None)
-
-        threading.Thread(target=send).start()
-
-        while True:
-            rid = q.get()
-            if rid is None:
-                break
-            yield self.read_message(want=lambda msg: msg.get("id") == rid)
+        pass
 
 
 def deque_find_and_pop(d, f):
